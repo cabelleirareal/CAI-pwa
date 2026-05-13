@@ -1,0 +1,6 @@
+[build]
+nixpkgs = ["nodejs_20", "npm"]
+
+[variables]
+CI = "false"
+NPM_CONFIG_PRODUCTION = "false"

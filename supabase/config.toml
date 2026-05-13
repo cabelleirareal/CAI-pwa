@@ -1,0 +1,7 @@
+[functions.create-checkout]
+verify_jwt = false
+# JWT verification is handled manually inside the function via supabase.auth.getUser(token)
+# so that userId is always extracted from the verified token and never trusted from the request body.
+
+[functions.billing-webhook]
+verify_jwt = false

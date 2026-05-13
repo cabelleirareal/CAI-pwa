@@ -1,0 +1,54 @@
+# docker-compose.dev.yml - Setup completo local para desenvolvimento
+# Execute: docker-compose -f docker-compose.dev.yml up
+
+version: '3.8'
+
+services:
+  # Supabase PostgreSQL
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_INITDB_ARGS: "-c shared_preload_libraries=uuid-ossp"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Supabase (mock local)
+  supabase:
+    image: supabase/supabase:latest
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_PASSWORD: postgres
+      JWT_SECRET: super-secret-jwt-token-change-me
+      JWT_EXPIRY: 3600
+      SITE_URL: http://localhost:3000
+      API_EXTERNAL_URL: http://localhost:8000
+      ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRlc3QiLCJyb2xlIjoiYW5vbiIsImlhdCI6MTYxNDU1NzQwMCwiZXhwIjoyMzAwNDQ5NjAwfQ.t-IKVWUYtWx84-3R2w_FY6tsdsEDVa5bBWi6lX-fSqc
+      SERVICE_ROLE_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRlc3QiLCJyb2xlIjoic2VydmljZV9yb2xlIiwiaWF0IjoxNjE0NTU3NDAwLCJleHAiOjIzMDA0NDk2MDB9.NEwfdcXNDUkPM4SmPa6d0pIKMjrpPPkwSZL4o4mPVFw
+    ports:
+      - "8000:8000"
+      - "5555:5555"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  default:
+    name: cai-dev

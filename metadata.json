@@ -1,0 +1,7 @@
+{
+  "name": "Remix: CAI.12 claudio",
+  "description": "app para cabeleireiros coloristas",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
